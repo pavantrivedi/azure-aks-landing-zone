@@ -1,0 +1,9 @@
+output "aks_cluster_name" { value = module.aks.cluster_name }
+output "aks_oidc_issuer_url" { value = module.aks.oidc_issuer_url }
+output "acr_login_server" { value = module.aks.acr_login_server }
+output "app_gateway_public_ip" { value = module.aks.appgw_public_ip }
+output "key_vault_uri" { value = module.data.key_vault_uri }
+output "postgres_fqdn" { value = module.data.postgres_fqdn }
+output "servicebus_namespace" { value = module.messaging.servicebus_namespace }
+output "function_app_name" { value = module.messaging.function_app_name }
+output "internal_api_fqdn" { value = module.messaging.container_app_fqdn }

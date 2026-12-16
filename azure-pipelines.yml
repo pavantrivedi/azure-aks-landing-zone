@@ -1,0 +1,25 @@
+# Promotion pipeline: dev applies on merge, prod waits for an approval on the "prod" environment.
+# The service connections use workload identity federation (OIDC), so no client secret is stored.
+trigger:
+  branches:
+    include: [main]
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  TF_VERSION: 1.9.8
+
+stages:
+  - template: pipelines/stage.yml
+    parameters:
+      env: dev
+      serviceConnection: sc-orders-dev
+
+  - template: pipelines/stage.yml
+    parameters:
+      env: prod
+      serviceConnection: sc-orders-prod
+      dependsOn: [apply_dev]

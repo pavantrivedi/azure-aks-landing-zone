@@ -1,0 +1,63 @@
+parameters:
+  - name: env
+    type: string
+  - name: serviceConnection
+    type: string
+  - name: dependsOn
+    type: object
+    default: []
+
+stages:
+  - stage: plan_${{ parameters.env }}
+    dependsOn: ${{ parameters.dependsOn }}
+    variables:
+      - group: tf-${{ parameters.env }} # subscription id, admin group, on-call emails as TF_VAR_*
+    jobs:
+      - job: plan
+        steps:
+          - task: AzureCLI@2
+            displayName: terraform plan (${{ parameters.env }})
+            inputs:
+              azureSubscription: ${{ parameters.serviceConnection }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              addSpnToEnvironment: true
+              workingDirectory: infra
+              inlineScript: |
+                set -euo pipefail
+                export ARM_USE_OIDC=true ARM_OIDC_TOKEN="$idToken" ARM_CLIENT_ID="$servicePrincipalId" ARM_TENANT_ID="$tenantId"
+                terraform init -input=false -backend-config=env/${{ parameters.env }}.backend.hcl
+                terraform plan -input=false -var-file=env/${{ parameters.env }}.tfvars -out=tfplan
+                terraform show -no-color tfplan > plan.txt
+          - publish: infra/tfplan
+            artifact: tfplan-${{ parameters.env }}
+          - publish: infra/plan.txt
+            artifact: plan-text-${{ parameters.env }}
+
+  - stage: apply_${{ parameters.env }}
+    dependsOn: plan_${{ parameters.env }}
+    variables:
+      - group: tf-${{ parameters.env }}
+    jobs:
+      - deployment: apply
+        environment: ${{ parameters.env }} # approvals and checks are set on this environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - download: current
+                  artifact: tfplan-${{ parameters.env }}
+                - task: AzureCLI@2
+                  displayName: terraform apply (${{ parameters.env }})
+                  inputs:
+                    azureSubscription: ${{ parameters.serviceConnection }}
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: true
+                    workingDirectory: infra
+                    inlineScript: |
+                      set -euo pipefail
+                      export ARM_USE_OIDC=true ARM_OIDC_TOKEN="$idToken" ARM_CLIENT_ID="$servicePrincipalId" ARM_TENANT_ID="$tenantId"
+                      terraform init -input=false -backend-config=env/${{ parameters.env }}.backend.hcl
+                      terraform apply -input=false "$(Pipeline.Workspace)/tfplan-${{ parameters.env }}/tfplan"
