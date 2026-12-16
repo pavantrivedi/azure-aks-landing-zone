@@ -13,11 +13,11 @@ data "azurerm_client_config" "current" {}
 # ---------- Container registry ----------
 
 resource "azurerm_container_registry" "this" {
+  #checkov:skip=CKV_AZURE_165:Single-region design; add georeplications when a second region exists
+  #checkov:skip=CKV_AZURE_166:Image scanning runs in CI (Trivy) before push and in Defender for Containers
   name                          = replace("acr${var.prefix}", "-", "")
   location                      = var.location
   resource_group_name           = var.resource_group_name
-  #checkov:skip=CKV_AZURE_165:Single-region design; add georeplications when a second region exists
-  #checkov:skip=CKV_AZURE_166:Image scanning runs in CI (Trivy) before push and in Defender for Containers
   sku                           = "Premium" # needed for private endpoints and retention policies
   admin_enabled                 = false
   public_network_access_enabled = var.acr_public_access
