@@ -30,6 +30,9 @@ jobs:
       - uses: terraform-linters/setup-tflint@v4
 
       - name: tflint
+        env:
+          # authenticated plugin download avoids the 60-requests/hour anonymous API limit
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tflint --init
           tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl"
