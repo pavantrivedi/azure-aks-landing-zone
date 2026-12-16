@@ -3,8 +3,13 @@
 # No connection strings or keys anywhere: every hop uses a managed identity.
 
 terraform {
+  required_version = ">= 1.6"
+
   required_providers {
-    azurerm = { source = "hashicorp/azurerm" }
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.20"
+    }
   }
 }
 

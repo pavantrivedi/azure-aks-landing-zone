@@ -3,8 +3,13 @@
 # Every PaaS service in the spoke is reached over a private endpoint or VNet integration.
 
 terraform {
+  required_version = ">= 1.6"
+
   required_providers {
-    azurerm = { source = "hashicorp/azurerm" }
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.20"
+    }
   }
 }
 

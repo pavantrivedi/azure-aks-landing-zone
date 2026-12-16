@@ -2,8 +2,13 @@
 # for request tracing, and an action group the alerts in the root module page.
 
 terraform {
+  required_version = ">= 1.6"
+
   required_providers {
-    azurerm = { source = "hashicorp/azurerm" }
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.20"
+    }
   }
 }
 

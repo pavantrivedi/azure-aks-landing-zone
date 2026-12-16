@@ -2,8 +2,13 @@
 # AKS pod security, plus a monthly budget that warns before the bill does.
 
 terraform {
+  required_version = ">= 1.6"
+
   required_providers {
-    azurerm = { source = "hashicorp/azurerm" }
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.20"
+    }
   }
 }
 
