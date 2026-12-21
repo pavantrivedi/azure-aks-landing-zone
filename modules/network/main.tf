@@ -223,8 +223,7 @@ resource "azurerm_private_dns_zone" "this" {
 resource "azurerm_private_dns_zone_virtual_network_link" "this" {
   for_each              = local.dns_links
   name                  = "link-${each.key}"
-  resource_group_name   = var.hub_resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.this[each.value.zone].name
+  private_dns_zone_id   = azurerm_private_dns_zone.this[each.value.zone].id
   virtual_network_id    = each.value.vnet == "hub" ? azurerm_virtual_network.hub.id : azurerm_virtual_network.spoke.id
   registration_enabled  = false
   tags                  = var.tags

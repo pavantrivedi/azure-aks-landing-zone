@@ -31,7 +31,6 @@ resource "azurerm_container_registry" "this" {
 
   retention_policy_in_days = 30
   data_endpoint_enabled    = true
-  trust_policy_enabled     = true
 }
 
 # ---------- Application Gateway (WAF v2) ----------
@@ -190,6 +189,11 @@ resource "azurerm_kubernetes_cluster" "this" {
   oidc_issuer_enabled       = true
   workload_identity_enabled = true
   azure_policy_enabled      = true
+
+  # Node pools below are managed explicitly, not by node auto-provisioning.
+  node_provisioning_profile {
+    mode = "Manual"
+  }
 
   automatic_upgrade_channel = "patch"
   node_os_upgrade_channel   = "NodeImage"

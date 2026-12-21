@@ -84,7 +84,7 @@ resource "azurerm_storage_account" "func" {
   min_tls_version                 = "TLS1_2"
   shared_access_key_enabled       = false # the Function host authenticates with its identity
   allow_nested_items_to_be_public = false
-  public_network_access_enabled   = false
+  public_network_access           = "Disabled"
   tags                            = var.tags
 
   network_rules {
