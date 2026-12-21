@@ -1,6 +1,7 @@
 <img src="docs/assets/header.svg" alt="azure-aks-landing-zone" width="100%">
 
 [![ci](https://github.com/pavantrivedi/azure-aks-landing-zone/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/pavantrivedi/azure-aks-landing-zone/actions/workflows/terraform-ci.yml)
+[![release](https://img.shields.io/github/v/release/pavantrivedi/azure-aks-landing-zone)](https://github.com/pavantrivedi/azure-aks-landing-zone/releases)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 A hub-and-spoke Azure environment in Terraform for running a containerised product on AKS, with the
@@ -133,6 +134,12 @@ The first things I would change for a real production rollout:
   management groups; here the hub and spoke are resource groups in the same subscription.
 - **Container Apps DNS.** The internal environment needs a private DNS record for its static IP before
   other VNets can resolve it.
+
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run
+locally, [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately, and
+[CHANGELOG.md](CHANGELOG.md) records what changed in each release.
 
 ## License
 
