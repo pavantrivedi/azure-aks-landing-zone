@@ -20,6 +20,7 @@ data "azurerm_client_config" "current" {}
 resource "azurerm_container_registry" "this" {
   #checkov:skip=CKV_AZURE_165:Single-region design; add georeplications when a second region exists
   #checkov:skip=CKV_AZURE_166:Image scanning runs in CI (Trivy) before push and in Defender for Containers
+  #checkov:skip=CKV_AZURE_164:Docker Content Trust is retired in ACR and azurerm 5 removed trust_policy_enabled; sign images with Notation instead
   name                          = replace("acr${var.prefix}", "-", "")
   location                      = var.location
   resource_group_name           = var.resource_group_name
