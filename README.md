@@ -111,6 +111,14 @@ the resource (search for `checkov:skip`). The main ones: customer-managed keys a
 nothing here needs them for compliance, and dev Service Bus stays on the Standard tier, which cannot
 take a private endpoint.
 
+## What CI proves, and what it does not
+
+- **Every push and pull request:** `terraform fmt`, `terraform validate`, TFLint with the azurerm ruleset
+  and a Checkov scan. A formatting slip, an invalid reference or a new security finding fails the build.
+- **Not in CI:** `plan` and `apply` against a real subscription. Those need Azure credentials, so they run
+  in the Azure DevOps pipeline (`azure-pipelines.yml`) against your own subscription, dev first, then prod
+  after an approval.
+
 ## Known trade-offs
 
 The first things I would change for a real production rollout:
