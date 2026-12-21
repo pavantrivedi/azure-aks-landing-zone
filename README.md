@@ -1,5 +1,3 @@
-# azure-aks-landing-zone
-
 <img src="docs/assets/header.svg" alt="azure-aks-landing-zone" width="100%">
 
 [![ci](https://github.com/pavantrivedi/azure-aks-landing-zone/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/pavantrivedi/azure-aks-landing-zone/actions/workflows/terraform-ci.yml)
