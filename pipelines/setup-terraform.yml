@@ -1,0 +1,21 @@
+# Installs exactly the Terraform version in TF_VERSION (set in azure-pipelines.yml),
+# so plan and apply never run with whatever version the hosted image happens to ship.
+steps:
+  - bash: |
+      set -euo pipefail
+      install_dir="${AGENT_TOOLSDIRECTORY}/terraform/${TF_VERSION}"
+      zip="terraform_${TF_VERSION}_linux_amd64.zip"
+      sums="terraform_${TF_VERSION}_SHA256SUMS"
+      base="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+
+      cd "${AGENT_TEMPDIRECTORY}"
+      curl -fsSLO "${base}/${zip}"
+      curl -fsSLO "${base}/${sums}"
+      grep " ${zip}\$" "${sums}" | sha256sum --check -
+
+      mkdir -p "${install_dir}"
+      unzip -o -q "${zip}" -d "${install_dir}"
+      echo "##vso[task.prependpath]${install_dir}"
+
+      "${install_dir}/terraform" version | head -n 1 | grep -Fx "Terraform v${TF_VERSION}"
+    displayName: Install Terraform $(TF_VERSION)

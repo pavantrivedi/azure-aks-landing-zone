@@ -59,8 +59,8 @@ variable "retention_days" {
 }
 
 variable "daily_quota_gb" {
-  type    = number
-  default = 5
+  description = "Daily ingestion cap in GB, or -1 for none. Set per environment."
+  type        = number
 }
 
 output "workspace_id" { value = azurerm_log_analytics_workspace.this.id }

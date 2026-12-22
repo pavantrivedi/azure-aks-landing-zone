@@ -26,5 +26,7 @@ variable "internal_api_image" {
 }
 
 output "servicebus_namespace" { value = azurerm_servicebus_namespace.this.name }
+output "servicebus_namespace_id" { value = azurerm_servicebus_namespace.this.id }
+output "orders_queue_name" { value = azurerm_servicebus_queue.orders.name }
 output "function_app_name" { value = azurerm_function_app_flex_consumption.orders.name }
 output "container_app_fqdn" { value = azurerm_container_app.internal_api.latest_revision_fqdn }

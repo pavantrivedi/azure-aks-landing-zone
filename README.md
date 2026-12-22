@@ -51,9 +51,9 @@ flowchart LR
 | Database | PostgreSQL 16 Flexible Server in a delegated subnet, Entra-only auth, zone-redundant HA and geo-redundant backups in prod, 35-day PITR, TLS enforced |
 | Event-driven | Service Bus queue with dead-lettering (Premium + private endpoint in prod), Flex Consumption Function consuming it, internal Container App publishing to it, all key-less |
 | Governance | Azure Policy on the workload resource group: allowed locations, required tags, no privileged pods in AKS (Audit in dev, Deny in prod) |
-| Cost | Monthly budget with forecast (80%) and actual (100%) alerts, Log Analytics daily cap, Burstable database and scale-to-zero gateway in dev |
-| Observability | Log Analytics, workspace-based App Insights for traces, managed Prometheus metrics, CPU alerts on AKS and PostgreSQL routed to an on-call action group |
-| Delivery | GitHub Actions runs fmt, validate, TFLint and Checkov on every PR; Azure DevOps plans and applies dev, then prod after approval, using OIDC service connections |
+| Cost | Monthly budget with forecast (80%) and actual (100%) alerts, Log Analytics daily cap set per environment, Burstable database and scale-to-zero gateway in dev |
+| Observability | Log Analytics, workspace-based App Insights for traces, managed Prometheus metrics, CPU alerts on AKS and PostgreSQL and a dead-letter alert on the Service Bus queue, all routed to an on-call action group with a runbook section each |
+| Delivery | GitHub Actions runs fmt, a provider lock-file check, validate, TFLint and Checkov on every PR; Azure DevOps installs the pinned Terraform version, then plans and applies dev, then prod after approval, using OIDC service connections |
 
 ## Environments
 
@@ -66,6 +66,7 @@ flowchart LR
 | Service Bus | Standard | Premium with private endpoint |
 | Pod security policy | Audit | Deny |
 | Log retention | 30 days | 90 days |
+| Log Analytics daily cap | 5 GB | 50 GB |
 
 Adding QA or UAT is a new `env/<name>.tfvars` and `env/<name>.backend.hcl` plus one more stage in
 `azure-pipelines.yml`.
@@ -82,7 +83,9 @@ modules/
   messaging/           Service Bus, Function app, Container Apps
   governance/          Azure Policy assignments, budget
   monitoring/          Log Analytics, App Insights, action group
-pipelines/stage.yml    plan and apply stage template used by azure-pipelines.yml
+pipelines/
+  stage.yml            plan and apply stage template used by azure-pipelines.yml
+  setup-terraform.yml  installs the exact TF_VERSION, checksum-verified, before init
 docs/runbook.md        alert runbooks and the incident review template
 ```
 
@@ -119,6 +122,8 @@ take a private endpoint.
 
 - **Every push and pull request:** `terraform fmt`, `terraform validate`, TFLint with the azurerm ruleset
   and a Checkov scan. A formatting slip, an invalid reference or a new security finding fails the build.
+- **Provider lock file:** CI regenerates `infra/.terraform.lock.hcl` for `linux_amd64` and `darwin_arm64`
+  and fails if the committed file is missing or differs, so every run uses the same, hash-checked provider.
 - **Not in CI:** `plan` and `apply` against a real subscription. Those need Azure credentials, so they run
   in the Azure DevOps pipeline (`azure-pipelines.yml`) against your own subscription, dev first, then prod
   after an approval.
@@ -138,10 +143,8 @@ The first things I would change for a real production rollout:
 - **Container Apps DNS.** The internal environment needs a private DNS record for its static IP before
   other VNets can resolve it.
 
-## Contributing
+## Changelog
 
-Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run
-locally, [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately, and
 [CHANGELOG.md](CHANGELOG.md) records what changed in each release.
 
 ## License

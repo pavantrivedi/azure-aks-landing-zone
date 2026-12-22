@@ -22,5 +22,6 @@ postgres_geo_backup = true
 
 servicebus_sku     = "Premium"
 log_retention_days = 90
+log_daily_quota_gb = 50 # cost backstop: at the cap, logs drop until the daily reset, so keep it well above normal ingestion
 monthly_budget     = 2500
 budget_start_date  = "2027-01-01T00:00:00Z"

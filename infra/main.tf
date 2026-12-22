@@ -59,6 +59,7 @@ module "monitoring" {
   resource_group_name = azurerm_resource_group.spoke.name
   oncall_emails       = var.oncall_emails
   retention_days      = var.log_retention_days
+  daily_quota_gb      = var.log_daily_quota_gb
   tags                = local.tags
 }
 
@@ -170,7 +171,7 @@ resource "azurerm_monitor_metric_alert" "postgres_cpu" {
   name                = "alert-${local.prefix}-psql-cpu"
   resource_group_name = azurerm_resource_group.spoke.name
   scopes              = [module.data.postgres_id]
-  description         = "PostgreSQL CPU above 85% for 15 minutes. Runbook: docs/runbook.md#postgres-cpu"
+  description         = "PostgreSQL CPU above 85% for 15 minutes. Runbook: docs/runbook.md#postgresql-cpu"
   severity            = 2
   frequency           = "PT5M"
   window_size         = "PT15M"
@@ -182,6 +183,37 @@ resource "azurerm_monitor_metric_alert" "postgres_cpu" {
     aggregation      = "Average"
     operator         = "GreaterThan"
     threshold        = 85
+  }
+
+  action {
+    action_group_id = module.monitoring.action_group_id
+  }
+}
+
+# Any message in the orders dead-letter queue means the Function gave up on it
+# after max_delivery_count attempts, or it expired. Each one needs a look.
+resource "azurerm_monitor_metric_alert" "servicebus_dead_letters" {
+  name                = "alert-${local.prefix}-sb-dead-letters"
+  resource_group_name = azurerm_resource_group.spoke.name
+  scopes              = [module.messaging.servicebus_namespace_id]
+  description         = "Messages in the orders dead-letter queue. Runbook: docs/runbook.md#messages-piling-up-in-the-dead-letter-queue"
+  severity            = 2
+  frequency           = "PT5M"
+  window_size         = "PT15M"
+  tags                = local.tags
+
+  criteria {
+    metric_namespace = "Microsoft.ServiceBus/namespaces"
+    metric_name      = "DeadletteredMessages"
+    aggregation      = "Maximum"
+    operator         = "GreaterThan"
+    threshold        = 0
+
+    dimension {
+      name     = "EntityName"
+      operator = "Include"
+      values   = [module.messaging.orders_queue_name]
+    }
   }
 
   action {

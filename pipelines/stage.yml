@@ -15,6 +15,7 @@ stages:
     jobs:
       - job: plan
         steps:
+          - template: setup-terraform.yml
           - task: AzureCLI@2
             displayName: terraform plan (${{ parameters.env }})
             inputs:
@@ -48,6 +49,7 @@ stages:
                 - checkout: self
                 - download: current
                   artifact: tfplan-${{ parameters.env }}
+                - template: setup-terraform.yml
                 - task: AzureCLI@2
                   displayName: terraform apply (${{ parameters.env }})
                   inputs:

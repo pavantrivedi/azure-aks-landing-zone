@@ -51,5 +51,14 @@ variable "postgres_geo_backup" { type = bool }
 variable "servicebus_sku" { type = string }
 
 variable "log_retention_days" { type = number }
+
+variable "log_daily_quota_gb" {
+  description = "Log Analytics daily ingestion cap in GB, or -1 for none. Ingestion stops until the daily reset when it is hit."
+  type        = number
+  validation {
+    condition     = var.log_daily_quota_gb == -1 || var.log_daily_quota_gb > 0
+    error_message = "log_daily_quota_gb must be -1 (no cap) or a positive number of GB."
+  }
+}
 variable "monthly_budget" { type = number }
 variable "budget_start_date" { type = string }

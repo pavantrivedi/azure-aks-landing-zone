@@ -47,6 +47,8 @@ Fix:
 
 ## Messages piling up in the dead-letter queue
 
+**Alert:** at least one message in the `orders` dead-letter queue (maximum over 15 minutes above 0).
+
 Check: in the Service Bus explorer, open `orders` → dead-letter and read `DeadLetterReason`.
 
 Fix: correct the bug in the Function, deploy, then resubmit the dead-lettered messages.

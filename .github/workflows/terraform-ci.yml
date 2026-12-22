@@ -12,22 +12,41 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.9.8
 
       - name: terraform fmt
         run: terraform fmt -check -recursive
 
+      # The committed lock file pins provider versions and hashes for Linux (CI, the
+      # Azure DevOps agents) and Apple silicon laptops. Fail if it is missing or
+      # stale, and print the expected file so it can be committed.
+      - name: provider lock file is committed and current
+        working-directory: infra
+        run: |
+          terraform get
+          terraform providers lock -platform=linux_amd64 -platform=darwin_arm64
+          if git ls-files --error-unmatch .terraform.lock.hcl >/dev/null 2>&1 \
+             && git diff --quiet -- .terraform.lock.hcl; then
+            echo "infra/.terraform.lock.hcl is committed and current."
+            exit 0
+          fi
+          echo "::error file=infra/.terraform.lock.hcl::Lock file missing or out of date; commit the file printed below."
+          cat .terraform.lock.hcl
+          exit 1
+
       - name: terraform validate
         working-directory: infra
         run: |
-          terraform init -backend=false -input=false
+          terraform init -backend=false -input=false -lockfile=readonly
           terraform validate
 
-      - uses: terraform-linters/setup-tflint@v6
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+        with:
+          tflint_version: v0.66.0
 
       - name: tflint
         env:
@@ -38,7 +57,7 @@ jobs:
           tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl"
 
       - name: checkov
-        uses: bridgecrewio/checkov-action@v12
+        uses: bridgecrewio/checkov-action@172e92467db810283fc976574dcdd08a704bc432 # v12.3151.0
         with:
           directory: .
           framework: terraform

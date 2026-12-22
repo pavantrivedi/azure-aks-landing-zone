@@ -23,6 +23,7 @@ postgres_geo_backup = false
 
 servicebus_sku     = "Standard"
 log_retention_days = 30
+log_daily_quota_gb = 5
 monthly_budget     = 300
 budget_start_date  = "2027-01-01T00:00:00Z"
 
