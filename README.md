@@ -107,7 +107,7 @@ terraform apply tfplan
 
 ## Security scan
 
-Checkov: 158 passed, 0 failed. 14 checks are skipped on purpose, each with the reason written next to
+Checkov: 157 passed, 0 failed. 15 checks are skipped on purpose, each with the reason written next to
 the resource (search for `checkov:skip`). The main ones: customer-managed keys are left out because
 nothing here needs them for compliance, and dev Service Bus stays on the Standard tier, which cannot
 take a private endpoint.

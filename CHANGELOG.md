@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+- Upgraded to the azurerm 5 provider: Key Vault uses `rbac_authorization_enabled`, private DNS links reference zones by ID, AKS declares manual node provisioning, and the retired ACR content-trust setting is removed (documented Checkov skip).
 - CI uses the same action versions as the other repositories, and a release workflow publishes a GitHub Release when a version tag is pushed.
 - The README says what CI checks and what it does not (no `plan` or `apply` against a real subscription in CI).
 - Header image and project files: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, issue and pull request templates, CODEOWNERS, Dependabot.
