@@ -1,4 +1,7 @@
-<img src="docs/assets/header.svg" alt="azure-aks-landing-zone" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
+  <img src="docs/assets/header.svg" alt="azure-aks-landing-zone" width="100%">
+</picture>
 
 [![ci](https://github.com/pavantrivedi/azure-aks-landing-zone/actions/workflows/terraform-ci.yml/badge.svg)](https://github.com/pavantrivedi/azure-aks-landing-zone/actions/workflows/terraform-ci.yml)
 [![release](https://img.shields.io/github/v/release/pavantrivedi/azure-aks-landing-zone)](https://github.com/pavantrivedi/azure-aks-landing-zone/releases)
